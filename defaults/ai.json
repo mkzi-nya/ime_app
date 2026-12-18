@@ -1,0 +1,15 @@
+{
+  "provider": "xfai",
+  "xfai": {
+    "url": "wss://spark-api.xf-yun.com/v1.1/chat",
+    "version": "lite",
+    "appid": "",
+    "appkey": "",
+    "appsecret": ""
+  },
+  "openai": {
+    "url": "https://api.moonshot.cn/v1/chat/completions",
+    "model": "moonshot-v1-8k",
+    "apikey": ""
+  }
+}

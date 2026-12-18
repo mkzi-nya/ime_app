@@ -1,0 +1,26 @@
+{
+  "base.apk": [
+    "https://github.com/fcitx5-android/fcitx5-android/releases/download/0.1.3/org.fcitx.fcitx5.android-0.1.3-0-g048f581c-arm64-v8a-release.apk",
+    "8e5de1036aea1f55895b39b4fc25a2d563e7b0663fa2708c86598f81768b106d"
+  ],
+  "luaj-jse-3.0.1.jar": [
+    "https://repo.maven.apache.org/maven2/org/luaj/luaj-jse/3.0.1/luaj-jse-3.0.1.jar",
+    "9b1f0a3e8f68427c6d74c2bf00ae0e6dbfce35994d3001fed4cef6ecda50be55"
+  ],
+  "okhttp-3.14.9.jar": [
+    "https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp/3.14.9/okhttp-3.14.9.jar",
+    "2570fab55515cbf881d7a4ceef49fc515490bc027057e666776a2832465aeca0"
+  ],
+  "okio-1.17.5.jar": [
+    "https://repo.maven.apache.org/maven2/com/squareup/okio/okio/1.17.5/okio-1.17.5.jar",
+    "19a7ff48d86d3cf4497f7f250fbf295f430c13a528dd5b7b203f821802b886ad"
+  ],
+  "plugin.apk": [
+    "https://github.com/fcitx5-android/fcitx5-android/releases/download/0.1.3/org.fcitx.fcitx5.android.plugin.rime-0.1.3-0-g048f581c-arm64-v8a-release.apk",
+    "2d8d27cd127647fc2e171297d220dd1a6ed6f295a82d047ebbcb882ddd37ca0c"
+  ],
+  "wan.dict": [
+    "https://raw.githubusercontent.com/amzxyz/rime-wanxiang-data/2e241f729ca731f2a67a3c086ee7af92ff26619d/dicts_hant/jichu.dict.yaml",
+    "79d59f689ab16f5ba28ea154242bddc68a811e9f983009c5fe4fff5f32b2f796"
+  ]
+}

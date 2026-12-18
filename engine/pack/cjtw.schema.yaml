@@ -1,0 +1,29 @@
+schema:
+  schema_id: cjtw
+  name: 智慧倉頡五代・臺灣
+  version: "1.0"
+switches:
+  - name: ascii_mode
+    states: [ 中文, 西文 ]
+engine:
+  processors: ["lua_processor@*cjtw_quick", ascii_composer, recognizer, key_binder, speller, punctuator, selector, navigator, express_editor]
+  segmentors: [ascii_segmentor, abc_segmentor, punct_segmentor, fallback_segmentor]
+  translators: [punct_translator, script_translator, "lua_translator@*cjtw"]
+  filters: ["lua_filter@*cjtw_first", uniquifier]
+speller:
+  alphabet: 'abcdefghijklmnopqrstuvwxyz.`'
+  delimiter: " '"
+translator:
+  dictionary: cjtw
+  enable_sentence: true
+  enable_user_dict: true
+  enable_completion: false
+  preedit_format:
+    - xlit|abcdefghijklmnopqrstuvwxyz|日月金木水火土竹戈十大中一弓人心手口尸廿山女田難卜重|
+punctuator:
+  import_preset: default
+key_binder:
+  import_preset: default
+
+menu:
+  page_size: 100

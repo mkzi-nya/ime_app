@@ -1,0 +1,1 @@
+<resources><attr name="state_liftable" format="boolean"/><attr name="state_lifted" format="boolean"/><attr name="state_dragged" format="boolean"/></resources>

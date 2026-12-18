@@ -1,0 +1,20 @@
+{
+  "symbols": {
+    "q":"：“", "w":"？", "e":"（", "r":"）", "t":"@", "y":"《", "u":"》", "i":"@rules", "o":"[", "p":"]",
+    "a":"！", "s":"……", "d":"、", "f":"@repeat", "g":"·", "h":"=", "j":"~", "k":"(", "l":")",
+    "z":"“", "x":"→", "c":"”", "v":"——", "b":"_", "n":"/", "m":""
+  },
+  "cangjie": {"b":"\t"},
+  "rules": [
+    {
+      "source":"field",
+      "pattern":"(?s)^/([\\p{L}\\p{N}_-]+)(?: (.*))?$",
+      "action":"local",
+      "script":"~/cmd/{1}.sh",
+      "stdin":"{2}",
+      "output":"replace",
+      "trimFinalNewline":true
+    }
+  ],
+  "fallback":"|"
+}

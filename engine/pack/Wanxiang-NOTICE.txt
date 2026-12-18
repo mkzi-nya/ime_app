@@ -1,0 +1,4 @@
+繁体词条来自 amzxyz 及万象贡献者《万象拼音数据与工具中心》
+https://github.com/amzxyz/rime-wanxiang-data/blob/2e241f729ca731f2a67a3c086ee7af92ff26619d/dicts_hant/jichu.dict.yaml
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+修改：筛选、去拼音、按仓颉五代及台湾字形重编、重估权重并与本地 Rime 词频合并。

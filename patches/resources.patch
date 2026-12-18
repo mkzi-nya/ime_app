@@ -1,0 +1,184 @@
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -1,18 +1,24 @@
+-<?xml version="1.0" encoding="utf-8" standalone="no"?><manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="36" android:compileSdkVersionCodename="16" package="org.fcitx.fcitx5.android" platformBuildVersionCode="36" platformBuildVersionName="16">
++<?xml version="1.0" encoding="utf-8" standalone="no"?><manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="36" android:compileSdkVersionCodename="16" android:versionCode="0" package="mkzi.nya.ime" platformBuildVersionCode="36" platformBuildVersionName="16">
+     <uses-permission android:name="android.permission.VIBRATE"/>
++    <uses-permission android:name="android.permission.INTERNET"/>
+     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
++    <uses-permission android:name="com.termux.permission.RUN_COMMAND"/>
+     <queries>
++        <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
++        <package android:name="com.termux"/>
+         <intent>
+-            <action android:name="org.fcitx.fcitx5.android.plugin.MANIFEST"/>
++            <action android:name="mkzi.nya.ime.plugin.MANIFEST"/>
+         </intent>
+         <intent>
+             <action android:name="android.view.InputMethod"/>
+         </intent>
+     </queries>
+-    <permission android:name="org.fcitx.fcitx5.android.permission.IPC" android:protectionLevel="signature"/>
+-    <permission android:name="org.fcitx.fcitx5.android.permission.PLUGIN" android:protectionLevel="signature"/>
+-    <uses-permission android:name="org.fcitx.fcitx5.android.permission.PLUGIN"/>
+-    <application android:allowBackup="true" android:appComponentFactory="androidx.core.app.CoreComponentFactory" android:dataExtractionRules="@xml/data_extraction_rules" android:extractNativeLibs="true" android:fullBackupContent="@xml/full_backup_content" android:icon="@mipmap/app_icon" android:label="@string/app_name" android:localeConfig="@xml/_generated_res_locale_config" android:name="org.fcitx.fcitx5.android.FcitxApplication" android:roundIcon="@mipmap/app_icon_round" android:supportsRtl="true" android:theme="@style/Theme.FcitxAppTheme">
++    <permission android:name="mkzi.nya.ime.permission.IPC" android:protectionLevel="signature"/>
++    <permission android:name="mkzi.nya.ime.permission.PLUGIN" android:protectionLevel="signature"/>
++    <uses-permission android:name="mkzi.nya.ime.permission.PLUGIN"/>
++    <application android:allowBackup="false" android:appComponentFactory="androidx.core.app.CoreComponentFactory" android:dataExtractionRules="@xml/data_extraction_rules" android:extractNativeLibs="true" android:fullBackupContent="@xml/full_backup_content" android:icon="@mipmap/app_icon" android:label="@string/app_name" android:localeConfig="@xml/_generated_res_locale_config" android:name="org.fcitx.fcitx5.android.FcitxApplication" android:roundIcon="@mipmap/app_icon_round" android:supportsRtl="true" android:theme="@style/Theme.FcitxAppTheme">
++        <receiver android:name="cjtw.Reply" android:exported="false"/>
++        <activity android:name="cjtw.Config" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" android:windowSoftInputMode="adjustResize"/>
+         <activity android:exported="false" android:launchMode="singleTask" android:name="org.fcitx.fcitx5.android.ui.setup.SetupActivity"/>
+         <activity android:directBootAware="true" android:exported="false" android:launchMode="singleTask" android:name="org.fcitx.fcitx5.android.ui.main.LogActivity" android:parentActivityName="org.fcitx.fcitx5.android.ui.main.MainActivity"/>
+         <activity android:configChanges="orientation|screenSize" android:exported="false" android:label="@string/edit_theme" android:name="org.fcitx.fcitx5.android.ui.main.settings.theme.CustomThemeActivity"/>
+@@ -57,17 +63,17 @@
+             </intent-filter>
+             <meta-data android:name="android.view.im" android:resource="@xml/input_method"/>
+         </service>
+-        <service android:exported="true" android:name="org.fcitx.fcitx5.android.FcitxRemoteService" android:permission="org.fcitx.fcitx5.android.permission.IPC">
++        <service android:exported="true" android:name="org.fcitx.fcitx5.android.FcitxRemoteService" android:permission="mkzi.nya.ime.permission.IPC">
+             <intent-filter>
+-                <action android:name="org.fcitx.fcitx5.android.IPC"/>
++                <action android:name="mkzi.nya.ime.IPC"/>
+             </intent-filter>
+         </service>
+-        <provider android:authorities="org.fcitx.fcitx5.android.provider" android:exported="true" android:grantUriPermissions="true" android:name="org.fcitx.fcitx5.android.provider.FcitxDataProvider" android:permission="android.permission.MANAGE_DOCUMENTS">
++        <provider android:authorities="mkzi.nya.ime.provider" android:exported="true" android:grantUriPermissions="true" android:name="org.fcitx.fcitx5.android.provider.FcitxDataProvider" android:permission="android.permission.MANAGE_DOCUMENTS">
+             <intent-filter>
+                 <action android:name="android.content.action.DOCUMENTS_PROVIDER"/>
+             </intent-filter>
+         </provider>
+-        <provider android:authorities="org.fcitx.fcitx5.android.androidx-startup" android:directBootAware="true" android:exported="false" android:name="androidx.startup.InitializationProvider">
++        <provider android:authorities="mkzi.nya.ime.androidx-startup" android:directBootAware="true" android:exported="false" android:name="androidx.startup.InitializationProvider">
+             <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup"/>
+             <meta-data android:name="androidx.lifecycle.ProcessLifecycleInitializer" android:value="androidx.startup"/>
+         </provider>
+--- a/apktool.yml
++++ b/apktool.yml
+@@ -12,8 +12,8 @@
+   forcedPackageId: 127
+   renameManifestPackage: null
+ versionInfo:
+-  versionCode: 112
+-  versionName: 0.1.3-0-g048f581c
++  versionCode: 0
++  versionName: '1.0'
+ resourcesAreCompressed: false
+ sharedLibrary: false
+ sparseResources: false
+--- a/res/mipmap-anydpi-v26/ic_launcher.xml
++++ b/res/mipmap-anydpi-v26/ic_launcher.xml
+@@ -1,7 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <adaptive-icon
+   xmlns:android="http://schemas.android.com/apk/res/android">
+-    <background android:drawable="@drawable/ic_launcher_background" />
+-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+-    <monochrome android:drawable="@drawable/ic_launcher_foreground_monochrome" />
++    <background android:drawable="@mipmap/nya_background" />
++    <foreground android:drawable="@mipmap/nya_foreground" />
++    <monochrome android:drawable="@mipmap/nya_foreground" />
+ </adaptive-icon>
+\ No newline at end of file
+--- a/res/mipmap-anydpi-v26/ic_launcher_round.xml
++++ b/res/mipmap-anydpi-v26/ic_launcher_round.xml
+@@ -1,7 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <adaptive-icon
+   xmlns:android="http://schemas.android.com/apk/res/android">
+-    <background android:drawable="@drawable/ic_launcher_background" />
+-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+-    <monochrome android:drawable="@drawable/ic_launcher_foreground_monochrome" />
++    <background android:drawable="@mipmap/nya_background" />
++    <foreground android:drawable="@mipmap/nya_foreground" />
++    <monochrome android:drawable="@mipmap/nya_foreground" />
+ </adaptive-icon>
+\ No newline at end of file
+--- a/res/values/strings.xml
++++ b/res/values/strings.xml
+@@ -32,7 +32,7 @@
+     <string name="app_crash">Application crashed</string>
+     <string name="app_crash_message">Sorry, but we bring you some logs to investigate.</string>
+     <string name="app_name">@string/app_name_release</string>
+-    <string name="app_name_release">Fcitx5</string>
++    <string name="app_name_release">にゃん</string>
+     <string name="automatic">Automatic</string>
+     <string name="back_to_keyboard">Back to keyboard</string>
+     <string name="backspace">Backspace</string>
+--- a/res/values-de/strings.xml
++++ b/res/values-de/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="advanced">Erweitert</string>
+     <string name="app_crash">Anwendung abgestürzt</string>
+     <string name="app_crash_message">Entschuldigung, bitte untersuche die Logs</string>
+-    <string name="app_name_release">Fcitx5</string>
++    <string name="app_name_release">にゃん</string>
+     <string name="bottomsheet_action_collapse">Minimieren</string>
+     <string name="bottomsheet_action_expand">Maximieren</string>
+     <string name="bottomsheet_action_expand_halfway">Zur Hälfte maximieren</string>
+--- a/res/values-es/strings.xml
++++ b/res/values-es/strings.xml
+@@ -26,7 +26,7 @@
+     <string name="addons">Complementos</string>
+     <string name="advanced">Avanzado</string>
+     <string name="app_crash">La aplicación se cerró inesperadamente</string>
+-    <string name="app_name_release">Fcitx5</string>
++    <string name="app_name_release">にゃん</string>
+     <string name="bottomsheet_action_collapse">Ocultar</string>
+     <string name="bottomsheet_action_expand">Mostrar</string>
+     <string name="bottomsheet_action_expand_halfway">Desplegar hasta la mitad</string>
+--- a/res/values-ja/strings.xml
++++ b/res/values-ja/strings.xml
+@@ -30,7 +30,7 @@
+     <string name="advanced">高度な設定</string>
+     <string name="app_crash">アプリケーションがクラッシュしました</string>
+     <string name="app_crash_message">申し訳ありませんが、調査のためにいくつかのログをお届けします。</string>
+-    <string name="app_name_release">Fcitx5</string>
++    <string name="app_name_release">にゃん</string>
+     <string name="bottomsheet_action_collapse">閉じる</string>
+     <string name="bottomsheet_action_expand">開く</string>
+     <string name="bottomsheet_action_expand_halfway">下半分を展開</string>
+--- a/res/values-ko/strings.xml
++++ b/res/values-ko/strings.xml
+@@ -29,7 +29,7 @@
+     <string name="advanced">고급</string>
+     <string name="app_crash">응용프로그램 충돌함</string>
+     <string name="app_crash_message">죄송합니다. 조사를 위해 몇 가지 로그를 가져왔습니다.</string>
+-    <string name="app_name_release">Fcitx5</string>
++    <string name="app_name_release">にゃん</string>
+     <string name="bottomsheet_action_collapse">접기</string>
+     <string name="bottomsheet_action_expand">펼치기</string>
+     <string name="bottomsheet_action_expand_halfway">반만 펼치기</string>
+--- a/res/values-ru/strings.xml
++++ b/res/values-ru/strings.xml
+@@ -30,7 +30,7 @@
+     <string name="advanced">Расширенное</string>
+     <string name="app_crash">В работе приложения произошёл сбой</string>
+     <string name="app_crash_message">Извините, но мы предоставляем вам несколько журналов для изучения.</string>
+-    <string name="app_name_release">Fcitx5</string>
++    <string name="app_name_release">にゃん</string>
+     <string name="automatic">Автоматическая</string>
+     <string name="back_to_keyboard">Вернуться к клавиатуре</string>
+     <string name="backspace">Backspace</string>
+--- a/res/values-zh-rCN/strings.xml
++++ b/res/values-zh-rCN/strings.xml
+@@ -30,7 +30,7 @@
+     <string name="advanced">高级</string>
+     <string name="app_crash">应用崩溃</string>
+     <string name="app_crash_message">抱歉，但我们提供了日志以供调查。</string>
+-    <string name="app_name_release">小企鹅输入法</string>
++    <string name="app_name_release">にゃん</string>
+     <string name="automatic">自动</string>
+     <string name="back_to_keyboard">返回键盘</string>
+     <string name="backspace">退格</string>
+--- a/res/values-zh-rTW/strings.xml
++++ b/res/values-zh-rTW/strings.xml
+@@ -30,7 +30,7 @@
+     <string name="advanced">進階</string>
+     <string name="app_crash">應用程式當機</string>
+     <string name="app_crash_message">抱歉，但我們為您帶來了一些紀錄檔以供調查。</string>
+-    <string name="app_name_release">小企鵝輸入法</string>
++    <string name="app_name_release">にゃん</string>
+     <string name="automatic">自動</string>
+     <string name="back_to_keyboard">返回鍵盤</string>
+     <string name="backspace">退格</string>

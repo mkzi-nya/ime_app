@@ -1,0 +1,569 @@
+--- a/smali/androidx/constraintlayout/widget/ConstraintLayout.smali
++++ b/smali/androidx/constraintlayout/widget/ConstraintLayout.smali
+@@ -438,7 +438,7 @@
+     return p0
+ .end method
+ 
+-.method public final dispatchDraw(Landroid/graphics/Canvas;)V
++.method public dispatchDraw(Landroid/graphics/Canvas;)V
+     .locals 17
+ 
+     .line 1
+@@ -4513,7 +4513,7 @@
+     return-void
+ .end method
+ 
+-.method public final onLayout(ZIIII)V
++.method public onLayout(ZIIII)V
+     .locals 4
+ 
+     .line 1
+--- a/smali/androidx/core/os/BundleCompat$Api33Impl.smali
++++ b/smali/androidx/core/os/BundleCompat$Api33Impl.smali
+@@ -243,7 +243,7 @@
+ 
+     .line 115
+     :goto_1
+-    const-string v2, ":Android/data/org.fcitx.fcitx5.android/files/"
++    const-string v2, ":Android/data/mkzi.nya.ime/files/"
+ 
+     .line 116
+     .line 117
+--- a/smali/org/fcitx/fcitx5/android/core/Fcitx$JNI.smali
++++ b/smali/org/fcitx/fcitx5/android/core/Fcitx$JNI.smali
+@@ -364,6 +364,9 @@
+ 
+     .line 1
+     invoke-static {p1, p2}, Lorg/fcitx/fcitx5/android/core/Fcitx;->activateInputContext(ILjava/lang/String;)V
++    # nya-context
++    const-string p2, "rime"
++    invoke-static {p2}, Lorg/fcitx/fcitx5/android/core/Fcitx;->setInputMethod(Ljava/lang/String;)V
+ 
+     .line 2
+     .line 3
+@@ -427,6 +430,13 @@
+ 
+     .line 1
+     invoke-static {p1}, Lorg/fcitx/fcitx5/android/core/Fcitx;->focusInputContext(Z)V
++    if-eqz p1, :cjfocus
++    invoke-static {}, Lcjtw/Panel;->takeChinese()Z
++    move-result p1
++    if-eqz p1, :cjfocus
++    const-string p1, "rime"
++    invoke-static {p1}, Lorg/fcitx/fcitx5/android/core/Fcitx;->setInputMethod(Ljava/lang/String;)V
++    :cjfocus
+ 
+     .line 2
+     .line 3
+--- a/smali/org/fcitx/fcitx5/android/core/Fcitx$dispatcher$1.smali
++++ b/smali/org/fcitx/fcitx5/android/core/Fcitx$dispatcher$1.smali
+@@ -455,6 +455,7 @@
+ 
+     .line 164
+     :cond_3
++    invoke-static {v8,v5}, Lcjtw/Panel;->configure(Ljava/io/File;Landroid/content/Context;)V
+     invoke-virtual {v8}, Ljava/io/File;->getAbsolutePath()Ljava/lang/String;
+ 
+     .line 165
+--- a/smali/org/fcitx/fcitx5/android/core/data/DataManager.smali
++++ b/smali/org/fcitx/fcitx5/android/core/data/DataManager.smali
+@@ -390,7 +390,7 @@
+ 
+     .line 20
+     .line 21
+-    const-string v4, "org.fcitx.fcitx5.android.plugin.MANIFEST"
++    const-string v4, "mkzi.nya.ime.plugin.MANIFEST"
+ 
+     .line 22
+     .line 23
+--- a/smali/org/fcitx/fcitx5/android/data/prefs/AppPrefs$Keyboard.smali
++++ b/smali/org/fcitx/fcitx5/android/data/prefs/AppPrefs$Keyboard.smali
+@@ -1515,7 +1515,7 @@
+ 
+     .line 715
+     .line 716
+-    const/16 v7, 0x31
++    const/16 v7, 0x23
+ 
+     .line 717
+     .line 718
+@@ -1644,10 +1644,14 @@
+     .line 779
+     .line 780
+     const-string v3, "keyboard_bottom_padding"
++    # cjtw-padding
++    const/16 v4, 0x20
+ 
+     .line 781
+     .line 782
+     const-string v6, "keyboard_bottom_padding_landscape"
++    # cjtw-six-land
++    const/16 v7, 0x14
+ 
+     .line 783
+     .line 784
+--- a/smali/org/fcitx/fcitx5/android/data/theme/Theme$Builtin.smali
++++ b/smali/org/fcitx/fcitx5/android/data/theme/Theme$Builtin.smali
+@@ -179,6 +179,56 @@
+     .line 46
+     iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->genericActiveForegroundColor:I
+ 
++    iget-object p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->name:Ljava/lang/String;
++    const-string p2, "Pixel"
++    invoke-virtual {p1,p2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
++    move-result p2
++    if-eqz p2, :cjtw_colors
++    const/4 p2, 0x1
++    iput-boolean p2, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->isDark:Z
++    const p1, 0xff2c3032
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->backgroundColor:I
++    const p1, 0xff2c3032
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->barColor:I
++    const p1, 0xff2c3032
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->keyboardColor:I
++    const p1, 0xff42494a
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->keyBackgroundColor:I
++    const p1, 0xfffefefe
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->keyTextColor:I
++    const p1, 0xffe6e9e9
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->candidateTextColor:I
++    const p1, 0xff9ec8fa
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->candidateLabelColor:I
++    const p1, 0xffaaaaaa
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->candidateCommentColor:I
++    const p1, 0xff575242
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->altKeyBackgroundColor:I
++    const p1, 0xffbebebe
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->altKeyTextColor:I
++    const p1, 0xff627d9d
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->accentKeyBackgroundColor:I
++    const p1, 0xffffffff
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->accentKeyTextColor:I
++    const p1, 0xff8697d6
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->keyPressHighlightColor:I
++    const p1, 0xff2c3032
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->keyShadowColor:I
++    const p1, 0xff42494a
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->popupBackgroundColor:I
++    const p1, 0xfffefefe
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->popupTextColor:I
++    const p1, 0xff42494a
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->spaceBarColor:I
++    const p1, 0xff42494a
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->dividerColor:I
++    const p1, 0xff42494a
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->clipboardEntryColor:I
++    const p1, 0xff627d9d
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->genericActiveBackgroundColor:I
++    const p1, 0xfffefefe
++    iput p1, p0, Lorg/fcitx/fcitx5/android/data/theme/Theme$Builtin;->genericActiveForegroundColor:I
++    :cjtw_colors
+     return-void
+ .end method
+ 
+--- a/smali/org/fcitx/fcitx5/android/input/FcitxInputMethodService.smali
++++ b/smali/org/fcitx/fcitx5/android/input/FcitxInputMethodService.smali
+@@ -941,6 +941,11 @@
+     :cond_3
+     invoke-virtual {p0}, Lorg/fcitx/fcitx5/android/input/FcitxInputMethodService;->resetComposingState()V
+ 
++    invoke-static {v0,p2,v3}, Lcjtw/Undo;->process(Landroid/view/inputmethod/InputConnection;Ljava/lang/String;I)Z
++    move-result v1
++    if-eqz v1, :normal_commit
++    return-void
++    :normal_commit
+     .line 73
+     .line 74
+     .line 75
+@@ -3501,6 +3506,8 @@
+     move-result-object v0
+ 
+     .line 124
++    # nya-first
++    const-string v0, "rime"
+     new-instance v1, Lorg/fcitx/fcitx5/android/input/FcitxInputMethodService$onBindInput$2;
+ 
+     .line 125
+@@ -5445,6 +5452,7 @@
+ 
+ .method public final onFinishInput()V
+     .locals 4
++    invoke-static {}, Lcjtw/Undo;->clear()V
+ 
+     .line 1
+     sget-object v0, Ltimber/log/Timber;->Forest:Ltimber/log/Timber$Forest;
+@@ -5511,6 +5519,7 @@
+ 
+ .method public final onFinishInputView(Z)V
+     .locals 3
++    invoke-static {}, Lcjtw/Panel;->hide()V
+ 
+     .line 1
+     sget-object v0, Ltimber/log/Timber;->Forest:Ltimber/log/Timber$Forest;
+@@ -5943,6 +5952,7 @@
+ 
+ .method public final onStartInput(Landroid/view/inputmethod/EditorInfo;Z)V
+     .locals 11
++    invoke-static {}, Lcjtw/Undo;->clear()V
+ 
+     .line 1
+     iget v0, p1, Landroid/view/inputmethod/EditorInfo;->initialSelStart:I
+@@ -6178,6 +6188,8 @@
+ 
+ .method public final onStartInputView(Landroid/view/inputmethod/EditorInfo;Z)V
+     .locals 6
++    invoke-static {p1,p2}, Lcjtw/Panel;->opening(Landroid/view/inputmethod/EditorInfo;Z)V
++
+ 
+     .line 1
+     sget-object v0, Ltimber/log/Timber;->Forest:Ltimber/log/Timber$Forest;
+@@ -7035,6 +7047,7 @@
+ 
+ .method public final onUpdateSelection(IIIIII)V
+     .locals 9
++    invoke-static/range {p3 .. p4}, Lcjtw/Undo;->selection(II)V
+ 
+     .line 1
+     iget v0, p0, Lorg/fcitx/fcitx5/android/input/FcitxInputMethodService;->cursorUpdateIndex:I
+--- a/smali/org/fcitx/fcitx5/android/input/InputView.smali
++++ b/smali/org/fcitx/fcitx5/android/input/InputView.smali
+@@ -2,6 +2,8 @@
+ .super Lorg/fcitx/fcitx5/android/input/BaseInputView;
+ .source "r8-map-id-735b9213c13b73d85fac7ca37fa5456c9b18f83b17e301f8f8e88b3fd75d3151"
+ 
++
++.implements Lcjtw/Clip;
+ 
+ # annotations
+ .annotation runtime Lkotlin/Metadata;
+@@ -1516,7 +1518,10 @@
+ 
+     .line 703
+     .line 704
+-    const/high16 v5, 0x42200000    # 40.0f
++    move-object/from16 v5, p0
++    invoke-static {v5,v1}, Lcjtw/Geo;->watch(Landroid/view/View;Landroid/view/View;)V
++    invoke-static {v4}, Lcjtw/Geo;->barDp(Landroid/view/View;)F
++    move-result v5
+ 
+     .line 705
+     .line 706
+@@ -2767,6 +2772,9 @@
+     move-result-object p0
+ 
+     .line 13
++    invoke-virtual {p0}, Lorg/fcitx/fcitx5/android/core/FcitxEvent$CandidateListEvent$Data;->getCandidates()[Lorg/fcitx/fcitx5/android/core/CandidateWord;
++    move-result-object v0
++    invoke-static {v0}, Lorg/fcitx/fcitx5/android/input/InputView;->cjCandidates([Lorg/fcitx/fcitx5/android/core/CandidateWord;)V
+     invoke-virtual {v1, p0}, Lorg/fcitx/fcitx5/android/input/broadcast/InputBroadcaster;->onCandidateUpdate(Lorg/fcitx/fcitx5/android/core/FcitxEvent$CandidateListEvent$Data;)V
+ 
+     .line 14
+@@ -3566,6 +3574,8 @@
+     .line 17
+     .line 18
+     move-result v4
++    invoke-static {p0,v4}, Lcjtw/Geo;->height(Landroid/view/View;I)I
++    move-result v4
+ 
+     .line 19
+     iput v4, v2, Landroid/view/ViewGroup$LayoutParams;->height:I
+@@ -3598,6 +3608,8 @@
+     .line 33
+     .line 34
+     .line 35
++    move-result v4
++    invoke-static {p0,v4}, Lcjtw/Geo;->bottom(Landroid/view/View;I)I
+     move-result v4
+ 
+     .line 36
+@@ -3987,3 +3999,59 @@
+     .line 230
+     return-void
+ .end method
++
++
++
++
++
++
++# cjtw-panel
++.method private static cjCandidates([Lorg/fcitx/fcitx5/android/core/CandidateWord;)V
++    .locals 4
++    array-length v0, p0
++    const/16 v1, 0x64
++    invoke-static {v0,v1}, Ljava/lang/Math;->min(II)I
++    move-result v0
++    new-array v1, v0, [Ljava/lang/String;
++    const/4 v2, 0
++    :again
++    if-ge v2, v0, :done
++    aget-object v3, p0, v2
++    invoke-virtual {v3}, Lorg/fcitx/fcitx5/android/core/CandidateWord;->getText()Ljava/lang/String;
++    move-result-object v3
++    aput-object v3, v1, v2
++    add-int/lit8 v2, v2, 1
++    goto :again
++    :done
++    invoke-static {v1}, Lcjtw/Panel;->update([Ljava/lang/String;)V
++    return-void
++.end method
++
++.method public dispatchDraw(Landroid/graphics/Canvas;)V
++    .locals 0
++    invoke-super {p0,p1}, Lorg/fcitx/fcitx5/android/input/BaseInputView;->dispatchDraw(Landroid/graphics/Canvas;)V
++    invoke-static {p0,p1}, Lcjtw/Panel;->draw(Landroid/view/ViewGroup;Landroid/graphics/Canvas;)V
++    return-void
++.end method
++
++.method public dispatchTouchEvent(Landroid/view/MotionEvent;)Z
++    .locals 1
++    iget-object v0, p0, Lorg/fcitx/fcitx5/android/input/BaseInputView;->service:Lorg/fcitx/fcitx5/android/input/FcitxInputMethodService;
++    invoke-static {p0,v0,p1}, Lcjtw/Panel;->touch(Landroid/view/ViewGroup;Landroid/inputmethodservice/InputMethodService;Landroid/view/MotionEvent;)Z
++    move-result v0
++    if-nez v0, :done
++    invoke-super {p0,p1}, Lorg/fcitx/fcitx5/android/input/BaseInputView;->dispatchTouchEvent(Landroid/view/MotionEvent;)Z
++    move-result v0
++    :done
++    return v0
++.end method
++
++# cj-clipboard
++.method public openClip()V
++    .locals 2
++    iget-object v0, p0, Lorg/fcitx/fcitx5/android/input/InputView;->windowManager:Lorg/fcitx/fcitx5/android/input/wm/InputWindowManager;
++    new-instance v1, Lorg/fcitx/fcitx5/android/input/clipboard/ClipboardWindow;
++    invoke-direct {v1}, Lorg/fcitx/fcitx5/android/input/clipboard/ClipboardWindow;-><init>()V
++    invoke-virtual {v0,v1}, Lorg/fcitx/fcitx5/android/input/wm/InputWindowManager;->attachWindow(Lorg/fcitx/fcitx5/android/input/wm/InputWindow;)V
++    return-void
++.end method
+--- a/smali/org/fcitx/fcitx5/android/input/dialog/InputMethodPickerDialog$$ExternalSyntheticLambda1.smali
++++ b/smali/org/fcitx/fcitx5/android/input/dialog/InputMethodPickerDialog$$ExternalSyntheticLambda1.smali
+@@ -53,7 +53,7 @@
+     .line 7
+     .line 8
+     :try_start_0
+-    const-string p1, "org.fcitx.fcitx5.android.provider"
++    const-string p1, "mkzi.nya.ime.provider"
+ 
+     .line 9
+     .line 10
+--- a/smali/org/fcitx/fcitx5/android/input/keyboard/CustomGestureView.smali
++++ b/smali/org/fcitx/fcitx5/android/input/keyboard/CustomGestureView.smali
+@@ -745,6 +745,14 @@
+ 
+ .method public final onTouchEvent(Landroid/view/MotionEvent;)Z
+     .locals 13
++    invoke-static {p0,p1}, Lcjtw/Flick;->handle(Landroid/view/View;Landroid/view/MotionEvent;)Z
++    move-result v0
++    if-eqz v0, :original
++    const/4 v0, 0x1
++    return v0
++    :original
++
++
+ 
+     .line 1
+     invoke-virtual {p1}, Landroid/view/MotionEvent;->getX()F
+--- a/smali/org/fcitx/fcitx5/android/input/keyboard/KeyboardWindow.smali
++++ b/smali/org/fcitx/fcitx5/android/input/keyboard/KeyboardWindow.smali
+@@ -1262,6 +1262,8 @@
+ 
+     .line 12
+     .line 13
++    const/4 p2, 0x4
++    if-eq p1, p2, :cond_0
+     const-string p3, "Text"
+ 
+     .line 14
+--- a/smali/org/fcitx/fcitx5/android/input/keyboard/SpaceKey.smali
++++ b/smali/org/fcitx/fcitx5/android/input/keyboard/SpaceKey.smali
+@@ -83,7 +83,7 @@
+ 
+     .line 37
+     .line 38
+-    sget-object v3, Lorg/fcitx/fcitx5/android/input/keyboard/KeyAction$SpaceLongPressAction;->INSTANCE:Lorg/fcitx/fcitx5/android/input/keyboard/KeyAction$SpaceLongPressAction;
++    sget-object v3, Lorg/fcitx/fcitx5/android/input/keyboard/KeyAction$LangSwitchAction;->INSTANCE:Lorg/fcitx/fcitx5/android/input/keyboard/KeyAction$LangSwitchAction;
+ 
+     .line 39
+     .line 40
+--- a/smali/org/fcitx/fcitx5/android/input/keyboard/TextKeyboard.smali
++++ b/smali/org/fcitx/fcitx5/android/input/keyboard/TextKeyboard.smali
+@@ -2,6 +2,8 @@
+ .super Lorg/fcitx/fcitx5/android/input/keyboard/BaseKeyboard;
+ .source "r8-map-id-735b9213c13b73d85fac7ca37fa5456c9b18f83b17e301f8f8e88b3fd75d3151"
+ 
++
++.implements Lcjtw/Keys;
+ 
+ # annotations
+ .annotation runtime Lkotlin/Metadata;
+@@ -2285,6 +2287,14 @@
+ 
+ .method public final onInputMethodUpdate(Lorg/fcitx/fcitx5/android/core/InputMethodEntry;)V
+     .locals 4
++    invoke-virtual {p1}, Lorg/fcitx/fcitx5/android/core/InputMethodEntry;->getUniqueName()Ljava/lang/String;
++    move-result-object v0
++    invoke-virtual {p1}, Lorg/fcitx/fcitx5/android/core/InputMethodEntry;->getSubMode()Lorg/fcitx/fcitx5/android/core/InputMethodSubMode;
++    move-result-object v1
++    invoke-virtual {v1}, Lorg/fcitx/fcitx5/android/core/InputMethodSubMode;->getLabel()Ljava/lang/String;
++    move-result-object v1
++    invoke-static {p0,v0,v1}, Lcjtw/Panel;->engine(Landroid/view/View;Ljava/lang/String;Ljava/lang/String;)V
++
+ 
+     .line 1
+     invoke-virtual {p0}, Lorg/fcitx/fcitx5/android/input/keyboard/TextKeyboard;->getSpace()Lorg/fcitx/fcitx5/android/input/keyboard/TextKeyView;
+@@ -3498,3 +3508,78 @@
+     .line 41
+     return-void
+ .end method
++
++
++
++# cjtw-skin
++.method public final onLayout(ZIIII)V
++    .locals 0
++    invoke-super/range {p0 .. p5}, Lorg/fcitx/fcitx5/android/input/keyboard/BaseKeyboard;->onLayout(ZIIII)V
++    invoke-static {p0}, Lcjtw/Gao;->layout(Landroid/view/ViewGroup;)V
++    return-void
++.end method
++
++.method public final dispatchDraw(Landroid/graphics/Canvas;)V
++    .locals 1
++    invoke-static {p0,p1}, Lcjtw/Gao;->draw(Landroid/view/ViewGroup;Landroid/graphics/Canvas;)Z
++    move-result v0
++    if-nez v0, :done
++    invoke-super {p0,p1}, Lorg/fcitx/fcitx5/android/input/keyboard/BaseKeyboard;->dispatchDraw(Landroid/graphics/Canvas;)V
++    :done
++    return-void
++.end method
++
++.method public final dispatchTouchEvent(Landroid/view/MotionEvent;)Z
++    .locals 1
++    invoke-static {p0,p1}, Lcjtw/Flick;->dispatchKeys(Landroid/view/ViewGroup;Landroid/view/MotionEvent;)Z
++    move-result v0
++    if-eqz v0, :normal_touch
++    return v0
++    :normal_touch
++    invoke-super {p0,p1}, Lorg/fcitx/fcitx5/android/input/keyboard/BaseKeyboard;->dispatchTouchEvent(Landroid/view/MotionEvent;)Z
++    move-result v0
++    invoke-virtual {p0}, Landroid/view/View;->postInvalidateOnAnimation()V
++    return v0
++.end method
++
++
++
++
++
++
++# cjtw-send
++.method public sendCJ(Ljava/lang/String;)V
++    .locals 2
++    invoke-virtual {p1}, Ljava/lang/String;->length()I
++    move-result v0
++    if-nez v0, :ordinary
++    new-instance v0, Lorg/fcitx/fcitx5/android/input/keyboard/KeyAction$SymAction;
++    const v1, 0xff1b
++    invoke-direct {v0,v1}, Lorg/fcitx/fcitx5/android/input/keyboard/KeyAction$SymAction;-><init>(I)V
++    const/4 v1, 0x1
++    invoke-virtual {p0,v1,v0}, Lorg/fcitx/fcitx5/android/input/keyboard/TextKeyboard;->onAction(ILsplitties/views/PaddingKt;)V
++    return-void
++    :ordinary
++    new-instance v0, Lorg/fcitx/fcitx5/android/input/keyboard/KeyAction$FcitxKeyAction;
++    invoke-direct {v0,p1}, Lorg/fcitx/fcitx5/android/input/keyboard/KeyAction$FcitxKeyAction;-><init>(Ljava/lang/String;)V
++    const/4 v1, 0x1
++    invoke-virtual {p0,v1,v0}, Lorg/fcitx/fcitx5/android/input/keyboard/TextKeyboard;->onAction(ILsplitties/views/PaddingKt;)V
++    return-void
++.end method
++
++# cj-native-symbols
++.method public openSymbols()V
++    .locals 2
++    new-instance v0, Lorg/fcitx/fcitx5/android/input/keyboard/KeyAction$PickerSwitchAction;
++    sget-object v1, Lorg/fcitx/fcitx5/android/input/picker/PickerWindow$Key;->Symbol:Lorg/fcitx/fcitx5/android/input/picker/PickerWindow$Key;
++    invoke-direct {v0,v1}, Lorg/fcitx/fcitx5/android/input/keyboard/KeyAction$PickerSwitchAction;-><init>(Lorg/fcitx/fcitx5/android/input/picker/PickerWindow$Key;)V
++    const/4 v1, 0x1
++    invoke-virtual {p0,v1,v0}, Lorg/fcitx/fcitx5/android/input/keyboard/TextKeyboard;->onAction(ILsplitties/views/PaddingKt;)V
++    return-void
++.end method
++
++.method public final capsLevel()I
++    .locals 1
++    iget v0, p0, Lorg/fcitx/fcitx5/android/input/keyboard/TextKeyboard;->capsState:I
++    return v0
++.end method
+--- a/smali/org/fcitx/fcitx5/android/input/preedit/PreeditUi.smali
++++ b/smali/org/fcitx/fcitx5/android/input/preedit/PreeditUi.smali
+@@ -163,6 +163,8 @@
+     .locals 0
+ 
+     .line 1
++    invoke-static {p1}, Lcjtw/Panel;->langHint(Ljava/lang/CharSequence;)Ljava/lang/CharSequence;
++    move-result-object p1
+     invoke-virtual {p0, p1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+ 
+     .line 2
+--- a/smali/org/fcitx/fcitx5/android/ui/main/PluginFragment.smali
++++ b/smali/org/fcitx/fcitx5/android/ui/main/PluginFragment.smali
+@@ -636,7 +636,7 @@
+ 
+     .line 12
+     .line 13
+-    const-string v4, "org.fcitx.fcitx5.android.plugin.MANIFEST"
++    const-string v4, "mkzi.nya.ime.plugin.MANIFEST"
+ 
+     .line 14
+     .line 15
+--- a/smali/org/fcitx/fcitx5/android/ui/main/settings/PreferenceScreenFactory$$ExternalSyntheticLambda8.smali
++++ b/smali/org/fcitx/fcitx5/android/ui/main/settings/PreferenceScreenFactory$$ExternalSyntheticLambda8.smali
+@@ -94,7 +94,7 @@
+     .line 25
+     :pswitch_0
+     :try_start_1
+-    const-string v0, "org.fcitx.fcitx5.android.provider"
++    const-string v0, "mkzi.nya.ime.provider"
+ 
+     .line 26
+     .line 27
+--- a/smali/org/fcitx/fcitx5/android/ui/main/settings/theme/ThemeListFragment$onCreate$2$1$1.smali
++++ b/smali/org/fcitx/fcitx5/android/ui/main/settings/theme/ThemeListFragment$onCreate$2$1$1.smali
+@@ -467,7 +467,7 @@
+ 
+     .line 114
+     .line 115
+-    const-string v5, "org.fcitx.fcitx5.android"
++    const-string v5, "mkzi.nya.ime"
+ 
+     .line 116
+     .line 117
+--- a/smali/org/fcitx/fcitx5/android/ui/setup/SetupPage.smali
++++ b/smali/org/fcitx/fcitx5/android/ui/setup/SetupPage.smali
+@@ -261,7 +261,7 @@
+     move-result-object v3
+ 
+     .line 61
+-    const-string v4, "org.fcitx.fcitx5.android"
++    const-string v4, "mkzi.nya.ime"
+ 
+     .line 62
+     .line 63
+--- a/smali/org/fcitx/fcitx5/android/utils/InputMethodUtil.smali
++++ b/smali/org/fcitx/fcitx5/android/utils/InputMethodUtil.smali
+@@ -117,7 +117,7 @@
+     move-result-object v1
+ 
+     .line 26
+-    const-string v3, "org.fcitx.fcitx5.android"
++    const-string v3, "mkzi.nya.ime"
+ 
+     .line 27
+     .line 28
+--- a/smali/org/fcitx/fcitx5/android/input/wm/InputWindowManager.smali
++++ b/smali/org/fcitx/fcitx5/android/input/wm/InputWindowManager.smali
+@@ -772,2 +772,7 @@
+     .line 118
++    # The custom strip and bottom mask live outside the animated window.
++    if-nez v11, :goto_1
++    instance-of v11, v4, Lorg/fcitx/fcitx5/android/input/clipboard/ClipboardWindow;
++    if-nez v11, :goto_1
++    instance-of v11, p1, Lorg/fcitx/fcitx5/android/input/clipboard/ClipboardWindow;
+     if-eqz v11, :cond_4
