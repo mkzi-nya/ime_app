@@ -19,13 +19,13 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"
 
 ## 签名与测试
 
-设置 `SIGNING_STORE`（keystore 绝对路径）与环境变量 `SIGNING_PASSWORD` 后构建，输出签名包 `build/nya-1.0-arm64-v8a.apk`。完整构建可通过 `VERSION_CODE` 指定版本号（默认 `0`）。切勿将密钥或密码写入代码、Git 或日志。
+设置 `SIGNING_STORE`（keystore 绝对路径）与环境变量 `SIGNING_PASSWORD` 后构建，输出签名包 `build/nya-1.1-arm64-v8a.apk`。完整构建可通过 `VERSION_CODE` 指定版本号（默认 `0`）。切勿将密钥或密码写入代码、Git 或日志。
 
 ```bash
 export PATH="$JAVA_HOME/bin:$ANDROID_HOME/build-tools/35.0.0:$PATH"
 bash tests/run.sh
-apksigner verify --print-certs build/nya-1.0-arm64-v8a.apk
-aapt dump xmltree build/nya-1.0-arm64-v8a.apk AndroidManifest.xml
+apksigner verify --print-certs build/nya-1.1-arm64-v8a.apk
+aapt dump xmltree build/nya-1.1-arm64-v8a.apk AndroidManifest.xml
 ```
 
 ## 目录结构

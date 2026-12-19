@@ -22,8 +22,16 @@ if [[ "${1:-}" != --fast ]]; then
     cp ../engine/pack/cjtw.dict.yaml pack/
     "${CXX:-c++}" -O3 -std=c++17 ../engine/native/trie.cpp -o trie
     python3 ../scripts/lex.py | ./trie
+    python3 ../scripts/context.py
 fi
 test -s pack/cjtw.bin
+if [[ ! -s pack/cjtw.habits || ../scripts/habits.py -nt pack/cjtw.habits || pack/cjtw.dict.yaml -nt pack/cjtw.habits || wan.dict -nt pack/cjtw.habits ]]; then
+    python3 ../scripts/habits.py
+fi
+if [[ ! -s pack/cjtw.ctx || ../scripts/context.py -nt pack/cjtw.ctx || ../engine/pack/cjtw.dict.yaml -nt pack/cjtw.ctx ]]; then
+    cp ../engine/pack/cjtw.dict.yaml pack/
+    python3 ../scripts/context.py
+fi
 cp -R ../engine/pack/. pack/
 python3 -c "import shutil; [shutil.rmtree(d, ignore_errors=True) for d in ('classes','dex')]"
 mkdir -p classes dex
@@ -32,8 +40,8 @@ d8 --lib "$SDK/platforms/android-34/android.jar" --min-api 23 --output dex class
 python3 ../scripts/package.py
 zipalign -f -P 16 4 unsigned.apk aligned.apk
 if [[ -n "${SIGNING_STORE:-}" ]]; then
-    apksigner sign --ks "$SIGNING_STORE" --ks-pass env:SIGNING_PASSWORD --out nya-1.0-arm64-v8a.apk aligned.apk
-    apksigner verify --min-sdk-version 31 --max-sdk-version 31 nya-1.0-arm64-v8a.apk
+    apksigner sign --ks "$SIGNING_STORE" --ks-pass env:SIGNING_PASSWORD --out nya-1.1-arm64-v8a.apk aligned.apk
+    apksigner verify --min-sdk-version 31 --max-sdk-version 31 nya-1.1-arm64-v8a.apk
 else
     echo "Unsigned and aligned: build/aligned.apk"
 fi

@@ -2,7 +2,7 @@
 
 Android 鹤仓与仓颉五代输入法，基于 Fcitx5 与 Rime。默认鹤仓；仓五支持连打、整句纠错与表情候选，不预测下一词。
 
-[下载 1.0](https://github.com/mkzi-nya/ime_app/releases/tag/v1.0) · [使用与改码](docs/usage.md) · [构建与测试](docs/build.md) · [来源与授权](NOTICE.md)
+[下载 1.1](https://github.com/mkzi-nya/ime_app/releases/tag/v1.1) · [使用与改码](docs/usage.md) · [构建与测试](docs/build.md) · [来源与授权](NOTICE.md)
 
 ## 安装
 

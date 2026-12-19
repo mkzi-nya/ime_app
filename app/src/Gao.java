@@ -9,6 +9,8 @@ public final class Gao {
   static java.lang.ref.WeakReference<View> current = new java.lang.ref.WeakReference<>(null);
 
   public static void update(int count) {
+    // Only Esc and the second-candidate label depend on candidate count.
+    count = Math.min(count, 2);
     if (count == candidates) return;
     candidates = count;
     View v = current.get();

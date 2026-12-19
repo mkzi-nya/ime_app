@@ -29,6 +29,23 @@ final class Script {
           .callTimeout(50, TimeUnit.SECONDS)
           .build();
 
+  // Bound both attempts to the 60-second editor reply window.
+  static String chat(String url, String auth, String body, int seconds) {
+    if (!url.startsWith("https://")) return null;
+    Request req = new Request.Builder().url(url).header("Authorization", auth)
+        .post(RequestBody.create(MediaType.parse("application/json"), body)).build();
+    Call call = client.newBuilder().callTimeout(seconds, TimeUnit.SECONDS)
+        .readTimeout(seconds, TimeUnit.SECONDS).build().newCall(req);
+    try (Response res = call.execute()) {
+      if (!res.isSuccessful() || res.body() == null) return null;
+      String text = get(new JSONObject(Local.output(res.body().byteStream())),
+          "choices.0.message.content");
+      return text == null || text.trim().isEmpty() ? null : text;
+    } catch (Exception e) {
+      return null;
+    }
+  }
+
   static void reset() {
     memory.clear();
     Reply.cancel();
@@ -161,6 +178,15 @@ final class Script {
                   Mac m = Mac.getInstance("HmacSHA256");
                   m.init(new SecretKeySpec(a.checkjstring(1).getBytes("UTF-8"), "HmacSHA256"));
                   return b64(m.doFinal(a.checkjstring(2).getBytes("UTF-8")));
+                });
+            bind(
+                g,
+                "chat",
+                a -> {
+                  String auth = a.checkjstring(3), body = a.checkjstring(4);
+                  String answer = chat(a.checkjstring(1), auth, body, 18);
+                  if (answer != null || !id.equals(Reply.token)) return answer;
+                  return chat(a.checkjstring(2), auth, body, 37);
                 });
             bind(
                 g,

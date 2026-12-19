@@ -45,29 +45,32 @@ end
 function M.init(env)
  tables(env)
  env.memory={}
+ env.uses={}
  if _G.cjtw_teach then _G.cjtw_teach('','') end
  env.order={}
  local dir=rime_api['get_user_data_dir']()
  local path=dir..'/cjtw-selected.tsv'
- local function remember(k,w)
+ local function remember(k,w,count)
   if not k or #k>72 or not k:match('^%l+$') or not w or #w>72 or w=='' then return end
   for _,u in utf8.codes(w) do
    if not ((u>=0x3400 and u<=0x9fff) or (u>=0x20000 and u<=0x3347f)) then return end
   end
   if env.keys[k] and not (utf8.len(w)==1 and env.keys[k]:find(w,1,true)) then return end
+  env.uses[k]=math.min(255,tonumber(count) or (env.memory[k]==w and env.uses[k]+1 or 1))
   env.memory[k]=w
-  if _G.cjtw_teach then _G.cjtw_teach(k,w) end
+  if _G.cjtw_teach then _G.cjtw_teach(k..':'..env.uses[k],w) end
   for i,v in ipairs(env.order) do if v==k then table.remove(env.order,i);break end end
   env.order[#env.order+1]=k
   if #env.order>1024 then
    local old=table.remove(env.order,1)
    env.memory[old]=nil
+   env.uses[old]=nil
    if _G.cjtw_teach then _G.cjtw_teach(old,'') end
   end
  end
  local saved=io.open(path)
  if saved then
-  for row in saved:lines() do remember(row:match('^(%l+)%s+(%S+)$')) end
+  for row in saved:lines() do remember(row:match('^(%l+)%s+(%S+)%s*(%d*)$')) end
   saved:close()
  end
  local stats=dir..'/nya-count.tsv'
@@ -94,14 +97,29 @@ function M.init(env)
     if out:close() then os.rename(stats..'.tmp',stats) end
    end
   end
-  if ctx:get_property("heom")=="y" then return end
-  local k,w=ctx.input,ctx:get_commit_text()
-  if ctx:get_option('ascii_mode') or ctx:get_option('incognito') or env.memory[k]==w then return end
+  local previous=env.boundary
+  env.boundary=nil
+  if ctx:get_property("heom")=="y" or ctx:get_option('ascii_mode') or ctx:get_option('incognito') then return end
+  local k,w=ctx.input,word
+  if not k or not k:match('^%l+$') or not size or size<1 then return end
+  local stamp=io.open(dir..'/cjtw-session','r')
+  local session=stamp and stamp:read('*l')
+  if stamp then stamp:close() end
+  if session=='-' then return end
+  if session and _G.cjtw_teach then
+   for _,u in utf8.codes(w) do if not han(u) then return end end
+   local now=os.time()
+   if previous and previous.session==session and now>=previous.time and now-previous.time<=4 then
+    _G.cjtw_teach('@',previous.tail..utf8.char(utf8.codepoint(w)))
+   end
+   env.boundary={session=session,time=now,tail=w:sub(utf8.offset(w,-1))}
+  end
+  if env.memory[k]==w and (size<3 or env.uses[k]>=255) then return end
   remember(k,w)
   if env.memory[k]~=w or not w or w=='' then return end
   local f=io.open(path..'.tmp','w')
   if f then
-   for _,key in ipairs(env.order) do f:write(key,'\t',env.memory[key],'\n') end
+   for _,key in ipairs(env.order) do f:write(key,'\t',env.memory[key],'\t',env.uses[key],'\n') end
    if f:close() then os.rename(path..'.tmp',path) end
   end
  end)
@@ -189,7 +207,7 @@ function M.func(input,env)
  end
  for cand in input:iter() do
   if cand.start==0 and cand._end==#key then
-   if utf8.len(cand.text)~=1 or #key>5 then add(cand) end
+   if cand.type=="cjtw" or utf8.len(cand.text)~=1 or #key>5 then add(cand) end
    if #out>=100 then break end
   end
  end

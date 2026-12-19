@@ -1,7 +1,7 @@
 schema:
   schema_id: cjtw
   name: 智慧倉頡五代・臺灣
-  version: "1.0"
+  version: "1.1"
 switches:
   - name: ascii_mode
     states: [ 中文, 西文 ]

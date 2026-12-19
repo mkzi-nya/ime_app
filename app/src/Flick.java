@@ -72,10 +72,15 @@ public final class Flick implements Runnable {
       for (int i = 0; i < fingers.size(); i++) {
         Flick old = fingers.valueAt(i);
         View child = old.v.get();
-        if (child != null && !old.fired && !old.up && !old.moving && alpha.contains(old.name)) {
-          child.removeCallbacks(old);
+        if (child != null && !old.fired && !old.up && old.typingKey()) {
+          int pointer = e.findPointerIndex(fingers.keyAt(i));
+          if (pointer < 0) continue;
+          float ox = e.getX(pointer), oy = e.getY(pointer);
+          // A small sideways drift is still a tap. Leave deliberate flicks to ACTION_UP.
+          if (Math.abs(ox - old.x) >= child.getWidth()
+              || Math.abs(oy - old.y) >= old.threshold) continue;
+          old.processAt(child, MotionEvent.ACTION_UP, ox, oy, e.getEventTime(), old.name);
           old.fired = true;
-          child.performClick();
         }
       }
       Flick f = new Flick(a);
@@ -108,6 +113,10 @@ public final class Flick implements Runnable {
     return true;
   }
 
+  boolean typingKey() {
+    return alpha.contains(name) || "—".equals(name) || "，".equals(name) || "。".equals(name);
+  }
+
   boolean process(View a, MotionEvent e, String label) {
     return processAt(a, e.getActionMasked(), e.getX(), e.getY(), e.getEventTime(), label);
   }
@@ -124,7 +133,7 @@ public final class Flick implements Runnable {
         cn = chinese();
         threshold =
             Math.min(a.getHeight() * .51f, 27 * a.getResources().getDisplayMetrics().density);
-        a.postDelayed(this, name.equals("⌫") ? 340 : name.equals("—") ? 290 : 180);
+        a.postDelayed(this, name.equals("⌫") ? 340 : name.equals("—") ? 290 : typingKey() ? 255 : 180);
         break;
       case MotionEvent.ACTION_MOVE:
       case MotionEvent.ACTION_UP:

@@ -27,6 +27,21 @@ public final class Panel {
     Flick.lastShift = 0;
     Punctuation.reset();
     Undo.editor(info);
+    // Let Lua discard pending word boundaries between editors. No typed text here.
+    if (marker != null) {
+      java.io.File session = new java.io.File(marker.getParentFile(), "cjtw-session");
+      try (java.io.FileOutputStream out = new java.io.FileOutputStream(session)) {
+        int variation = info.inputType & 0xff0;
+        boolean secret = (info.inputType & 15) == 1 &&
+            (variation == 128 || variation == 144 || variation == 224)
+            || (info.inputType & 15) == 2 && variation == 16
+            || (info.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0;
+        String token = secret ? "-" : Long.toString(System.nanoTime());
+        out.write(token.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+      } catch (java.io.IOException | SecurityException ignored) {
+        session.delete();
+      }
+    }
     int kind = info.inputType & 15;
     if (!visible || !restart) {
       resetChinese.set(kind != 2 && kind != 3 && kind != 4);
@@ -211,12 +226,11 @@ public final class Panel {
   }
 
   public static void update(String[] labels) {
-    if (!java.util.Arrays.equals(words, labels)) {
-      offset = depth = 0;
-      gridWords = null;
-      scroll = 0;
-      velocity = 0;
-    }
+    if (java.util.Arrays.equals(words, labels)) return;
+    offset = depth = 0;
+    gridWords = null;
+    scroll = 0;
+    velocity = 0;
     preview = new String[labels.length];
     for (int i = 0; i < labels.length; i++)
       preview[i] = labels[i].replace('\n', ' ').replace('\r', ' ');

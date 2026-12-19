@@ -27,11 +27,11 @@ function M.func(s,seg,env)
  if _G.cjtw_wildkeys and _G.cjtw_wildkeys[s] then
   yield(Candidate('cjtw_single',seg.start,seg._end,utf8.char(utf8.codepoint(_G.cjtw_wildkeys[s])),''))
  end
- if not env.decode or #s<4 or #s>100 or s:find('[^a-z]') then return end
+ if not env.decode or #s<3 or #s>100 or s:find('[^a-z]') then return end
  local rank=0
  for w,score,errors in env.decode(env.lexicon,s):gmatch('(%S+) (%-?%d+) (%d+)') do
   local e=tonumber(errors)
-  if e==0 or (#s>=5 and #s>=e*3) then
+  if e==0 or (#s>=3 and e<=1+math.floor(#s/4)) then
    rank=rank+1
    local c=Candidate('cjtw',seg.start,seg._end,w,'')
    c.quality=rank==1 and 2 or -rank
