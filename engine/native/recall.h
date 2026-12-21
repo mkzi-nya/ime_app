@@ -94,6 +94,27 @@ static void rank(const string &s, vector<Path> &paths) {
     // Do not turn a still-in-progress prefix into a completed sentence.
     if (s.size() < ex.key.size() && ex.key.compare(0, s.size(), s) == 0)
       continue;
+    // An extension of a remembered sentence is new input. Do not use
+    // the growing edit budget of long sentences to swallow entire words.
+    if (s.size() > ex.key.size()) {
+      size_t extra = s.size() - ex.key.size();
+      if (extra >= 5 || s.compare(0, ex.key.size(), ex.key) == 0)
+        continue;
+      if (extra >= 2) {
+        // Allow unrelated mistypes away from the inserted span. Sweep
+        // the split point in linear time, updating both flank costs.
+        int errors = 0, budget = min(2, len / 18);
+        for (size_t j = 0; j < ex.key.size(); ++j)
+          errors += s[j + extra] != ex.key[j];
+        int fewest = errors;
+        for (size_t j = 0; j < ex.key.size(); ++j) {
+          errors += (s[j] != ex.key[j]) - (s[j + extra] != ex.key[j]);
+          fewest = min(fewest, errors);
+        }
+        if (fewest <= budget)
+          continue;
+      }
+    }
     int d = distance(s, ex.key, limit);
     if (d > limit)
       continue;

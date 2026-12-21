@@ -9,7 +9,7 @@ final class Calc {
     "无量大数"
   };
   static final java.util.regex.Pattern number =
-      java.util.regex.Pattern.compile("-?[0-9]++(?:\\.[0-9]++)?");
+      java.util.regex.Pattern.compile("-?(?:[0-9]++(?:\\.[0-9]*+)?|\\.[0-9]++)(?:[eE][+-]?[0-9]++)?");
   static String input;
   static String[] choices;
 
@@ -23,7 +23,10 @@ final class Calc {
     choices = null;
     if (s.isEmpty()) return;
     try {
-      if (number.matcher(s).matches() && s.length() <= LIMIT + 2) {
+      if (number.matcher(s).matches()
+          && s.length() <= LIMIT + 2
+          && s.indexOf('e') < 0
+          && s.indexOf('E') < 0) {
         choices = new String[] {chinese(s, false), chinese(s, true)};
       } else {
         if (s.length() > 96) return;
@@ -31,11 +34,22 @@ final class Calc {
         c.expr = s;
         BigDecimal n = c.sum();
         if (c.i != s.length()) return;
-        String answer = n.stripTrailingZeros().toPlainString();
+        String answer = formatResult(n);
         choices = new String[] {s + "=" + answer, answer};
       }
     } catch (ArithmeticException | IllegalArgumentException ignored) {
     }
+  }
+
+  /** Formats calculator output without exposing binary or DECIMAL128 noise. */
+  static String formatResult(BigDecimal value) {
+    if (value.signum() == 0) return "0";
+    BigDecimal magnitude = value.abs();
+    // Preserve a meaningful very small result in scientific notation instead of
+    // rounding it all the way to zero when ten fractional places are requested.
+    if (magnitude.compareTo(BigDecimal.ONE.scaleByPowerOfTen(-10)) < 0)
+      return value.stripTrailingZeros().toString();
+    return value.setScale(10, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
   }
 
   static String chinese(String s, boolean big) {
@@ -122,6 +136,13 @@ final class Calc {
     }
     int start = i;
     while (i < expr.length() && "0123456789.".indexOf(expr.charAt(i)) >= 0) i++;
+    if (i < expr.length() && (expr.charAt(i) == 'e' || expr.charAt(i) == 'E')) {
+      i++;
+      if (i < expr.length() && (expr.charAt(i) == '+' || expr.charAt(i) == '-')) i++;
+      int exponent = i;
+      while (i < expr.length() && Character.isDigit(expr.charAt(i))) i++;
+      if (i == exponent) throw new IllegalArgumentException();
+    }
     if (i == expr.length() && expr.endsWith(".")) throw new IllegalArgumentException();
     return new BigDecimal(expr.substring(start, i));
   }

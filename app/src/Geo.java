@@ -21,6 +21,7 @@ public final class Geo {
   static int size = 1;
   static final float[] scales = {.35f, .405f, .46f};
   static android.content.SharedPreferences settings;
+  static android.content.SharedPreferences fcitxSettings;
 
   static void init(View v) {
     if (settings != null) return;
@@ -29,8 +30,21 @@ public final class Geo {
             .getApplicationContext()
             .createDeviceProtectedStorageContext()
             .getSharedPreferences("wide91", 0);
+    android.content.Context app = v.getContext().getApplicationContext().createDeviceProtectedStorageContext();
+    fcitxSettings = app.getSharedPreferences(app.getPackageName() + "_preferences", 0);
     joined = settings.getBoolean("joined", true);
     size = Math.max(0, Math.min(2, settings.getInt("size", 1)));
+    repairHeightPreference(false);
+    repairHeightPreference(true);
+  }
+
+  static void repairHeightPreference(boolean landscape) {
+    String key = landscape ? "keyboard_height_percent_landscape" : "keyboard_height_percent";
+    int defaultValue = landscape ? 35 : 30;
+    int value = fcitxSettings.getInt(key, defaultValue);
+    if (value < 10 || value > 90) {
+      fcitxSettings.edit().putInt(key, defaultValue).apply();
+    }
   }
 
   static void setOption(View root, int key) {
@@ -135,12 +149,22 @@ public final class Geo {
     init(v);
     DisplayMetrics dm = v.getResources().getDisplayMetrics();
     int H = dm.heightPixels;
-    if (land(v)) {
-      float low =
-          Math.min(H * .40f, Math.max(92 * dm.density, Math.min(172 * dm.density, .35f * H)));
-      return Math.round(low * scales[size] / .35f);
+    boolean landscape = land(v);
+    String key = landscape ? "keyboard_height_percent_landscape" : "keyboard_height_percent";
+    int defaultValue = landscape ? 35 : 30;
+    int configured = fcitxSettings.getInt(key, defaultValue);
+    if (configured < 10 || configured > 90) {
+      configured = defaultValue;
+      fcitxSettings.edit().putInt(key, configured).apply();
+      old = Math.round(H * configured / 100f);
     }
-    return Math.min(Math.round(.36f * H), Math.round(4 * pitch(H) + 14) + head(v));
+    // InputView has already converted the built-in preference to pixels. Keep that
+    // value so the slider has one source of truth and the custom skin is laid out
+    // at the same height as the host keyboard window.
+    int safe = Math.max(1, old);
+    int max = Math.max(1, Math.round(H * .90f));
+    if (safe > max) safe = max;
+    return safe;
   }
 
   static int head(View v) {

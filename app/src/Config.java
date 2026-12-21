@@ -102,4 +102,5 @@ public class Config extends Activity {
     setContentView(box);
     load(Quick.json);
   }
+
 }

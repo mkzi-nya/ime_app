@@ -27,7 +27,7 @@ final class FullFont {
                             Panel.cachedWords = null;
                             Panel.repaint();
                           });
-                } catch (Exception e) {
+                } catch (Throwable e) {
                   android.util.Log.w("CJTW", "Font fallback", e);
                 }
               },

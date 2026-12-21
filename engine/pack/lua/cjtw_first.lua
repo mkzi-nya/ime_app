@@ -73,6 +73,18 @@ function M.init(env)
   for row in saved:lines() do remember(row:match('^(%l+)%s+(%S+)%s*(%d*)$')) end
   saved:close()
  end
+ local function syncNative(teach)
+  if type(teach)~='function' then return end
+  teach('','')
+  for _,key in ipairs(env.order) do
+   teach(key..':'..env.uses[key],env.memory[key])
+  end
+ end
+ if _G.cjtw_teach then
+  syncNative(_G.cjtw_teach)
+ else
+  _G.cjtw_pending=function(teach) syncNative(teach) end
+ end
  local stats=dir..'/nya-count.tsv'
  local source=io.open(stats,'r')
  env.day=os.date('%Y%m%d');env.today=0;env.total=0
@@ -114,7 +126,7 @@ function M.init(env)
    end
    env.boundary={session=session,time=now,tail=w:sub(utf8.offset(w,-1))}
   end
-  if env.memory[k]==w and (size<3 or env.uses[k]>=255) then return end
+ if env.memory[k]==w and env.uses[k]>=255 then return end
   remember(k,w)
   if env.memory[k]~=w or not w or w=='' then return end
   local f=io.open(path..'.tmp','w')
@@ -198,12 +210,12 @@ function M.func(input,env)
   end
  else
  local chars=env.keys[key]
+ local chosen=env.memory[key]
+ local chosenValid=chosen and (not chars or
+  (utf8.len(chosen)==1 and chars:find(chosen,1,true)))
+ if chosenValid then add(Candidate('cjtw_user',0,#key,chosen,'')) end
  if chars then
   for _,u in utf8.codes(chars) do add(Candidate('cjtw_single',0,#key,utf8.char(u),'')) end
- end
- local chosen=env.memory[key]
- if chosen and (not chars or (utf8.len(chosen)==1 and chars:find(chosen,1,true))) then
-  add(Candidate('cjtw_user',0,#key,chosen,''))
  end
  for cand in input:iter() do
   if cand.start==0 and cand._end==#key then

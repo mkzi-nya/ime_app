@@ -122,6 +122,9 @@ static void learned(const string &s, int end, vector<Path> &out) {
         left++;
       if (left < 3)
         continue;
+      // A clean insertion between two intact flanks is new content.
+      if (length >= n + 2 && left + right >= n)
+        continue;
       int known = min(left + right, min(length, n) - 1);
       int uncertain = max(length, n) - known;
       if (known < 8 || uncertain > 5 || known < 2 * uncertain)

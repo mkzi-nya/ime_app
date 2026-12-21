@@ -15,16 +15,36 @@ if [[ "${1:-}" != --fast ]]; then
     python3 ../scripts/version.py "${VERSION_CODE:-0}"
     apktool b resources -o resources.apk
     unzip -p deps/plugin.apk lib/arm64-v8a/librime.so >librime.so
-    "$NDK"/toolchains/llvm/prebuilt/*/bin/aarch64-linux-android23-clang++ -O3 -std=c++17 -shared -fPIC -static-libstdc++ -Wl,-z,max-page-size=16384 ../engine/native/engine.cpp -L. -lrime -o libcjtw.so
     ln -sf deps/wan.dict wan.dict
     python3 -c "import shutil; shutil.rmtree('pack', ignore_errors=True)"
     mkdir -p pack
     cp ../engine/pack/cjtw.dict.yaml pack/
     "${CXX:-c++}" -O3 -std=c++17 ../engine/native/trie.cpp -o trie
-    python3 ../scripts/lex.py | ./trie
+    python3 ../scripts/bridge.py
+    mkdir -p mainland/pack
+    ln -sf ../wan.dict mainland/wan.dict
+    ln -sf ../../pack/cjtw.lm mainland/pack/cjtw.lm
+    for name in base ext; do
+        ln -sf "../deps/$name.dict" "mainland/$name.dict"
+    done
+    python3 -m pip install --target mainland/lib 'opencc==1.4.2'
+    (
+        cd mainland
+        PYTHONPATH=lib python3 ../../scripts/mainland.py
+        python3 ../../scripts/lex.py | ../trie
+        python3 ../../scripts/segments.py
+    )
     python3 ../scripts/context.py
 fi
-test -s pack/cjtw.bin
+XZ_CLANG=("$NDK"/toolchains/llvm/prebuilt/*/bin/aarch64-linux-android23-clang)
+XZ_FLAGS=(-O3 -std=c11 -I../engine/native/xz -DXZ_USE_CRC64 -DXZ_DEC_ANY_CHECK -DXZ_DEC_CONCATENATED -DXZ_DEC_ARM64)
+for src in ../engine/native/xz/xz_crc32.c ../engine/native/xz/xz_crc64.c ../engine/native/xz/xz_dec_stream.c ../engine/native/xz/xz_dec_lzma2.c ../engine/native/xz/xz_dec_bcj.c; do
+    "${XZ_CLANG[0]}" "${XZ_FLAGS[@]}" -c "$src" -o "$(basename "$src" .c).o"
+done
+"$NDK"/toolchains/llvm/prebuilt/*/bin/aarch64-linux-android23-clang++ -O3 -std=c++17 -shared -fPIC -static-libstdc++ -Wl,-z,max-page-size=16384 ../engine/native/engine.cpp xz_crc32.o xz_crc64.o xz_dec_stream.o xz_dec_lzma2.o xz_dec_bcj.o -L. -lrime -o libcjtw.so
+for suffix in bin roots cost grams; do
+    cp "mainland/pack/cjtw.$suffix" pack/
+done
 if [[ ! -s pack/cjtw.habits || ../scripts/habits.py -nt pack/cjtw.habits || pack/cjtw.dict.yaml -nt pack/cjtw.habits || wan.dict -nt pack/cjtw.habits ]]; then
     python3 ../scripts/habits.py
 fi
@@ -33,6 +53,9 @@ if [[ ! -s pack/cjtw.ctx || ../scripts/context.py -nt pack/cjtw.ctx || ../engine
     python3 ../scripts/context.py
 fi
 cp -R ../engine/pack/. pack/
+# Stage the verified CJWIN002 model and the verified jointbench companion.
+cp ../engine/pack/cjtw.window pack/cjtw.window
+rm -f pack/cjtw.q8 pack/cjtw.window2
 python3 -c "import shutil; [shutil.rmtree(d, ignore_errors=True) for d in ('classes','dex')]"
 mkdir -p classes dex
 javac -encoding UTF-8 -cp "$SDK/platforms/android-34/android.jar:deps/*" -source 8 -target 8 -d classes ../app/src/*.java

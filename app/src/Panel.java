@@ -226,6 +226,7 @@ public final class Panel {
   }
 
   public static void update(String[] labels) {
+    if (!activeChinese) labels = new String[0];
     if (java.util.Arrays.equals(words, labels)) return;
     offset = depth = 0;
     gridWords = null;
@@ -748,7 +749,13 @@ public final class Panel {
       m.requestHideSelf(0);
       return;
     }
-    if (k == 100) return;
+    if (k == 100) {
+      android.view.inputmethod.InputMethodManager picker =
+          (android.view.inputmethod.InputMethodManager)
+              m.getSystemService(Context.INPUT_METHOD_SERVICE);
+      if (picker != null) picker.showInputMethodPicker();
+      return;
+    }
     if (k == 101 || k == 104) {
       if (chinese() && words.length > 0) {
         if (shown >= (k == 101 ? 4 : 5)) choose(offset + (k == 101 ? 3 : 4));
@@ -884,13 +891,19 @@ public final class Panel {
 
   static boolean activeChinese = true;
 
+  private static boolean englishSubmode(String sub) {
+    return "en".equalsIgnoreCase(sub)
+        || "ascii".equalsIgnoreCase(sub)
+        || "A".equals(sub)
+        || "English".equalsIgnoreCase(sub)
+        || "英文".equals(sub)
+        || "西文".equals(sub);
+  }
+
   public static void engine(View board, String id, String sub) {
     Punctuation.reset();
-    activeChinese =
-        "rime".equals(id)
-            && !"en".equalsIgnoreCase(sub)
-            && !"ascii".equalsIgnoreCase(sub)
-            && !"A".equals(sub);
+    activeChinese = "rime".equals(id) && !englishSubmode(sub);
+    if (!activeChinese) update(new String[0]);
 
     board.invalidate();
     board.postInvalidateOnAnimation();
@@ -947,6 +960,14 @@ public final class Panel {
             handled = true;
             return;
           }
+          if (k == 100) {
+            handled = true;
+            Context ctx = ownerView.getContext();
+            ctx.startActivity(
+                new android.content.Intent(ctx, Config.class)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+            return;
+          }
           if (Calc.input == null && page == 0 && k < 20 && k % 5 == 0) {
             commit(alt[k / 5]);
             handled = true;
@@ -994,18 +1015,6 @@ public final class Panel {
         velocity = 0;
         tracker = VelocityTracker.obtain();
         tracker.addMovement(e);
-      }
-      if (down == 100) {
-        root.removeCallbacks(hold);
-        handled = true;
-        root.post(
-            () -> {
-              if (root.isAttachedToWindow())
-                ((InputMethodManager)
-                        root.getContext().getSystemService(Context.INPUT_METHOD_SERVICE))
-                    .showInputMethodPicker();
-            });
-        return true;
       }
       if (active) root.postDelayed(hold, down == 101 ? 180 : 360);
       return active;

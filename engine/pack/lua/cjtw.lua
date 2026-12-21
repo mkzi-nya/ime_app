@@ -10,12 +10,20 @@ local function load_engine()
   f:close()
  else path='./libcjtw.dylib' end
  local teach=package.loadlib(path,'cjtw_remember')
- if type(teach)=='function' then _G.cjtw_teach=teach end
+ if type(teach)=='function' then
+  _G.cjtw_teach=teach
+  if _G.cjtw_pending then
+   local pending=_G.cjtw_pending
+   _G.cjtw_pending=nil
+   pending(teach)
+  end
+ end
  return package.loadlib(path,'cjtw_decode')
 end
 function M.init(env)
  env.decode=load_engine()
  env.lexicon=rime_api.get_user_data_dir()..'/cjtw.bin'
+ if env.decode then env.decode(env.lexicon,'') end
 end
 function M.func(s,seg,env)
  if env.engine.context:get_property('heom')=='y' then

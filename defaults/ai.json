@@ -3,9 +3,9 @@
   "xfai": {
     "url": "wss://spark-api.xf-yun.com/v1.1/chat",
     "version": "lite",
-    "appid": "",
-    "appkey": "",
-    "appsecret": ""
+    "appid": "b6c6678c",
+    "appkey": "bcdd01149e8b8921cb7e4e7f438f1fbc",
+    "appsecret": "OTE5ZjRhZDkzZjhlNThmMTY0MGZiMDhl"
   },
   "openai": {
     "url": "https://api.moonshot.cn/v1/chat/completions",

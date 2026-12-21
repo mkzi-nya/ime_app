@@ -170,6 +170,18 @@ static void adapt(const string &s, vector<Path> &ranked) {
     // one.
     if (cache.empty())
       cache = {{{0, 0, ""}}};
+    // A newly recognized suffix may follow a long literal sentence.
+    // Seed that alternative from the already computed prefix instead of
+    // decoding the entire sentence again on a single keystroke.
+    size_t common = 0;
+    while (common < normal.size() && common < last.size() &&
+           normal[common] == last[common])
+      ++common;
+    if (common && (cacheKey.size() < common ||
+                   cacheKey.compare(0, common, normal, 0, common))) {
+      cache.assign(dp.begin(), dp.begin() + common + 1);
+      cacheKey.assign(normal, 0, common);
+    }
     swap(cache, dp);
     swap(cacheKey, last);
     auto alternatives = baseDecode(normal);

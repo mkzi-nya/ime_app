@@ -22,5 +22,13 @@
   "wan.dict": [
     "https://raw.githubusercontent.com/amzxyz/rime-wanxiang-data/2e241f729ca731f2a67a3c086ee7af92ff26619d/dicts_hant/jichu.dict.yaml",
     "79d59f689ab16f5ba28ea154242bddc68a811e9f983009c5fe4fff5f32b2f796"
+  ],
+  "base.dict": [
+    "https://raw.githubusercontent.com/iDvel/rime-ice/a324536f15d62f0f46315c4ee93f58d01d294342/cn_dicts/base.dict.yaml",
+    "e8e00d7c55c0e3df7487e2750595d8c0c6ad50fff70297c6c3a345595928eae8"
+  ],
+  "ext.dict": [
+    "https://raw.githubusercontent.com/iDvel/rime-ice/a324536f15d62f0f46315c4ee93f58d01d294342/cn_dicts/ext.dict.yaml",
+    "08ae8f6c5a2c1a5a4413559aad22accc4abfe40a5079b94e79319e04a36dd094"
   ]
 }
