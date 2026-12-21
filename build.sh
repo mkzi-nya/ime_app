@@ -63,8 +63,8 @@ d8 --lib "$SDK/platforms/android-34/android.jar" --min-api 23 --output dex class
 python3 ../scripts/package.py
 zipalign -f -P 16 4 unsigned.apk aligned.apk
 if [[ -n "${SIGNING_STORE:-}" ]]; then
-    apksigner sign --ks "$SIGNING_STORE" --ks-pass env:SIGNING_PASSWORD --out nya-1.1-arm64-v8a.apk aligned.apk
-    apksigner verify --min-sdk-version 31 --max-sdk-version 31 nya-1.1-arm64-v8a.apk
+    apksigner sign --ks "$SIGNING_STORE" --ks-pass env:SIGNING_PASSWORD --out nya-1.2-arm64-v8a.apk aligned.apk
+    apksigner verify --min-sdk-version 31 --max-sdk-version 31 nya-1.2-arm64-v8a.apk
 else
     echo "Unsigned and aligned: build/aligned.apk"
 fi
